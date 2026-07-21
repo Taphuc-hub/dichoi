@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Em có muốn đi chơi với anh không?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream: #FFF7F0;
+    --paper: #FFFDFA;
+    --ink: #2B1B2E;
+    --plum: #5B2A52;
+    --rose: #E8567C;
+    --rose-deep: #C23A63;
+    --gold: #D8A34C;
+    --sage: #6E9B7A;
+  }
+  *{ box-sizing: border-box; }
+  html, body{
+    margin:0; padding:0; width:100%; min-height:100%;
+    background: var(--cream);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(232,86,124,0.10) 0, transparent 40%),
+      radial-gradient(circle at 88% 82%, rgba(216,163,76,0.14) 0, transparent 42%),
+      radial-gradient(circle at 85% 15%, rgba(110,155,122,0.10) 0, transparent 35%);
+  }
+  .stage{
+    position: relative;
+    width: 100%; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 12px;
+  }
+  .amb-heart{
+    position: fixed; font-size: 22px; opacity: 0.16; color: var(--rose);
+    animation: drift 9s ease-in-out infinite; pointer-events: none; user-select: none;
+  }
+  @keyframes drift{ 0%,100%{ transform: translateY(0) rotate(-4deg);} 50%{ transform: translateY(-24px) rotate(4deg);} }
+
+  .screen{ display:none; width: 100%; }
+  .screen.active{ display:flex; justify-content:center; }
+
+  /* ---------- Screen 1 : the question ---------- */
+  .card{
+    position: relative;
+    width: min(92vw, 560px);
+    min-height: min(78vh, 620px);
+    background: var(--paper);
+    border-radius: 28px;
+    box-shadow: 0 30px 60px -20px rgba(43,27,46,0.25), 0 0 0 1px rgba(43,27,46,0.04);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 32px 56px; text-align: center; overflow: hidden;
+  }
+  .eyebrow{ font-family:'Caveat',cursive; font-size:26px; color:var(--rose-deep); font-weight:600; margin-bottom:6px; }
+  h1{ font-weight:800; font-size:clamp(28px,6.2vw,40px); line-height:1.25; color:var(--plum); margin:0 0 10px; max-width:420px; }
+  .sub{ font-size:15px; color:rgba(43,27,46,0.55); margin:0 0 36px; font-weight:500; }
+  
+  /* Đã dời dòng chữ màu vàng ra ngay giữa thẻ */
+  .tease{
+    position: absolute; 
+    top: 50%; 
+    left: 50%; 
+    transform: translate(-50%, -50%) scale(0.9);
+    font-family: 'Caveat', cursive; 
+    font-size: 28px; 
+    color: var(--gold); 
+    font-weight: 700;
+    opacity: 0; 
+    transition: opacity .25s ease, transform .25s cubic-bezier(.34,1.56,.64,1); 
+    white-space: nowrap;
+    pointer-events: none; 
+    z-index: 10;
+    background: rgba(255, 253, 250, 0.92);
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px rgba(216, 163, 76, 0.2);
+  }
+  .tease.show{ 
+    opacity: 1; 
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .btn-row{ position:relative; width:100%; height:220px; display:flex; align-items:center; justify-content:center; gap:20px; }
+  button{ font-family:'Be Vietnam Pro',sans-serif; border:none; cursor:pointer; outline-offset:3px; }
+  button:focus-visible{ outline:3px solid var(--gold); }
+  .btn-yes{
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep)); color:#fff; font-weight:700;
+    border-radius:999px; padding:18px 30px; font-size:17px; box-shadow:0 14px 28px -10px rgba(194,58,99,.55);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1), font-size .35s ease, padding .35s ease;
+  }
+  .btn-yes:hover{ transform:translateY(-2px) scale(1.03); }
+  .btn-yes:active{ transform:scale(.97); }
+  .btn-no{
+    position:absolute; background:var(--paper); color:var(--plum); font-weight:600;
+    border-radius:999px; padding:14px 24px; font-size:15px; border:1.5px solid rgba(43,27,46,.18);
+    transition:top .35s cubic-bezier(.34,1.56,.64,1), left .35s cubic-bezier(.34,1.56,.64,1), transform .35s cubic-bezier(.34,1.56,.64,1);
+    white-space:nowrap; transform-origin:center;
+  }
+  .hint{ margin-top:28px; font-size:13px; color:rgba(43,27,46,.4); font-weight:500; }
+
+  /* ---------- Steps 2-5 : picker screens ---------- */
+  .picker{
+    width: min(92vw, 640px);
+    background: var(--paper);
+    border-radius: 28px;
+    box-shadow: 0 30px 60px -20px rgba(43,27,46,0.20), 0 0 0 1px rgba(43,27,46,0.04);
+    padding: 36px 28px 32px;
+  }
+  .progress{ display:flex; gap:6px; justify-content:center; margin-bottom:22px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:rgba(43,27,46,0.12); transition:background .25s ease, transform .25s ease; }
+  .dot.active{ background:var(--rose); transform:scale(1.3); }
+  .dot.done{ background:var(--gold); }
+
+  .step-eyebrow{ text-align:center; font-family:'Caveat',cursive; color:var(--rose-deep); font-size:22px; font-weight:600; margin-bottom:2px; }
+  .step-title{ text-align:center; font-weight:800; font-size:clamp(22px,5vw,28px); color:var(--plum); margin:0 0 6px; }
+  .step-sub{ text-align:center; font-size:14px; color:rgba(43,27,46,.5); margin:0 0 24px; font-weight:500; }
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(128px,1fr)); gap:12px; margin-bottom:26px;
+  }
+
+  .preset-row{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px; }
+  .preset-chip{
+    background:#fff; border:1.5px solid rgba(43,27,46,.14); color:var(--plum); font-weight:600;
+    font-size:13px; padding:9px 14px; border-radius:999px; cursor:pointer; transition:border-color .2s ease, background .2s ease;
+  }
+  .preset-chip:hover{ border-color:var(--rose); background:#fff5f7; }
+
+  .datetime-form{
+    display:flex; gap:10px; align-items:end; flex-wrap:wrap; justify-content:center;
+    background:#fbf5ee; border-radius:16px; padding:16px; margin-bottom:16px;
+  }
+  .field{ display:flex; flex-direction:column; gap:4px; text-align:left; }
+  .field label{ font-size:12px; font-weight:700; color:rgba(43,27,46,.55); }
+  .field input{
+    font-family:'Be Vietnam Pro',sans-serif; border:1.5px solid rgba(43,27,46,.16); border-radius:10px;
+    padding:9px 10px; font-size:14px; color:var(--ink); background:#fff;
+  }
+  .field input:focus{ outline:none; border-color:var(--rose); }
+  .btn-add{
+    background:var(--plum); color:#fff; font-weight:700; font-size:14px; border-radius:10px;
+    padding:10px 16px; height:38px; white-space:nowrap;
+  }
+  .btn-add:hover{ background:var(--rose-deep); }
+
+  .slot-list{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:8px; min-height:0; }
+  .slot-chip{
+    display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid var(--rose);
+    color:var(--rose-deep); font-weight:600; font-size:13px; padding:9px 8px 9px 14px; border-radius:999px;
+  }
+  .slot-chip button{
+    background:rgba(194,58,99,.12); color:var(--rose-deep); border-radius:50%; width:20px; height:20px;
+    font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; font-weight:800;
+  }
+  .slot-chip button:hover{ background:var(--rose); color:#fff; }
+  .empty-hint{ text-align:center; font-size:13px; color:rgba(43,27,46,.4); font-weight:500; margin:0 0 22px; }
+  .empty-hint.hidden{ display:none; }
+
+  .opt{
+    position:relative; border-radius:18px; border:2px solid rgba(43,27,46,.08);
+    background:#fff; cursor:pointer; overflow:hidden; text-align:center;
+    transition:border-color .2s ease, transform .15s ease, box-shadow .2s ease;
+    padding:0 0 10px;
+  }
+  .opt:hover{ transform:translateY(-2px); }
+  .opt.selected{ border-color:var(--rose); box-shadow:0 8px 20px -10px rgba(194,58,99,.45); }
+  .opt.selected::after{
+    content:"✓"; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%;
+    background:var(--rose); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  }
+  
+  /* Fix lỗi hiển thị hình ảnh, thêm bo góc phía trên và màu nền chờ */
+  .opt img{ 
+    width: 100%; 
+    height: 92px; 
+    object-fit: cover; 
+    display: block; 
+    background: #f2e9e2; 
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+  }
+  .opt .opt-label{ display:block; font-size:13px; font-weight:600; margin-top:8px; padding:0 6px; color:var(--ink); }
+
+  .step-actions{ display:flex; gap:10px; justify-content:space-between; align-items:center; }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep)); color:#fff; font-weight:700;
+    border-radius:999px; padding:14px 28px; font-size:15px; box-shadow:0 10px 20px -8px rgba(194,58,99,.5);
+    transition:opacity .2s ease, transform .15s ease;
+  }
+  .btn-primary:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn-primary:not(:disabled):active{ transform:scale(.97); }
+  .btn-ghost{
+    background:transparent; color:rgba(43,27,46,.5); font-weight:600; font-size:14px; padding:10px 14px; border-radius:999px;
+  }
+  .btn-ghost:hover{ color:var(--plum); }
+
+  /* ---------- Screen 6 : celebration + summary ---------- */
+  .celebrate{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 20%, #fff0e9 0%, var(--cream) 60%); z-index:20;
+  }
+  .celebrate.show{ display:flex; }
+  .cel-card{ text-align:center; padding:20px; max-width:480px; }
+  .cel-emoji{ font-size:56px; display:block; margin-bottom:14px; animation:pop .6s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop{ 0%{transform:scale(0);} 70%{transform:scale(1.15);} 100%{transform:scale(1);} }
+  .cel-card h2{ font-weight:800; font-size:clamp(24px,5.5vw,32px); color:var(--plum); margin:0 0 12px; }
+  .cel-card p{ font-size:15px; color:rgba(43,27,46,.65); line-height:1.6; margin:0 0 4px; font-weight:500; }
+  .cel-btn{
+    margin-top:20px; background:linear-gradient(135deg,var(--rose),var(--rose-deep)); color:#fff; font-weight:700;
+    border-radius:999px; padding:14px 26px; font-size:15px; box-shadow:0 10px 20px -8px rgba(194,58,99,.5);
+  }
+
+  .falling{ position:fixed; top:-40px; font-size:20px; pointer-events:none; animation:fall linear forwards; z-index:21; }
+  @keyframes fall{ to{ transform:translateY(110vh) rotate(360deg); opacity:.2; } }
+
+  /* ---------- Summary screen ---------- */
+  .summary-list{ text-align:left; margin: 0 0 22px; }
+  .summary-row{ display:flex; gap:10px; padding:12px 0; border-bottom:1px dashed rgba(43,27,46,.12); }
+  .summary-row:last-child{ border-bottom:none; }
+  .summary-label{ font-weight:700; color:var(--rose-deep); font-size:13px; min-width:88px; padding-top:2px; }
+  .summary-value{ font-size:14px; color:var(--ink); font-weight:500; line-height:1.5; }
+  .share-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .btn-share{
+    background:linear-gradient(135deg,var(--sage),#4f7d5d); color:#fff; font-weight:700;
+    border-radius:999px; padding:14px 26px; font-size:15px; box-shadow:0 10px 20px -8px rgba(110,155,122,.5);
+  }
+  .btn-copy{
+    background:#fff; color:var(--plum); font-weight:700; border:1.5px solid rgba(43,27,46,.18);
+    border-radius:999px; padding:14px 22px; font-size:15px;
+  }
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--plum); color:#fff; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:30;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .amb-heart,.cel-emoji,.falling{ animation:none !important; }
+    .btn-yes,.btn-no,.opt{ transition:none !important; }
+  }
+  @media (max-width:380px){
+    .card{ padding:36px 20px 44px; }
+    .btn-row{ height:190px; }
+    .picker{ padding:28px 18px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<span class="amb-heart" style="top:8%; left:8%;">♥</span>
+<span class="amb-heart" style="top:15%; right:10%; animation-delay:1.5s;">♥</span>
+<span class="amb-heart" style="bottom:12%; left:12%; animation-delay:3s;">♥</span>
+<span class="amb-heart" style="bottom:18%; right:8%; animation-delay:2s;">♥</span>
+
+<div class="stage">
+
+  <!-- Screen 1 : the question -->
+  <div class="screen active" id="screen-ask">
+    <div class="card" id="card">
+      <div class="tease" id="tease"></div>
+      <div class="eyebrow">Hỏi thật nè...</div>
+      <h1>Em có muốn đi chơi<br>với anh không?</h1>
+      <p class="sub">Chỉ cần bấm 1 nút thôi, dễ lắm 🥺</p>
+      <div class="btn-row" id="btnRow">
+        <button class="btn-yes" id="btnYes">Có ❤️</button>
+        <button class="btn-no" id="btnNo">Không</button>
+      </div>
+      <div class="hint">Gợi ý: Bấm "Có" đi, đỡ mệt 😌</div>
+    </div>
+  </div>
+
+  <!-- Screen 2 : time -->
+  <div class="screen" id="screen-time">
+    <div class="picker">
+      <div class="progress">
+        <span class="dot active" data-dot="0"></span><span class="dot" data-dot="1"></span>
+        <span class="dot" data-dot="2"></span><span class="dot" data-dot="3"></span>
+      </div>
+      <div class="step-eyebrow">Bước 1</div>
+      <h2 class="step-title">Nọc rảnh lúc nào?</h2>
+      <p class="step-sub">Chọn ngày + giờ cụ thể, thêm càng nhiều khung giờ càng dễ chốt lịch</p>
+
+      <div class="preset-row" id="presetRow"></div>
+
+      <div class="datetime-form">
+        <div class="field">
+          <label for="dateInput">Ngày</label>
+          <input type="date" id="dateInput">
+        </div>
+        <div class="field">
+          <label for="timeInput">Giờ</label>
+          <input type="time" id="timeInput" value="19:00">
+        </div>
+        <button class="btn-add" id="addSlot" type="button">+ Thêm</button>
+      </div>
+
+      <div class="slot-list" id="slotList"></div>
+      <p class="empty-hint" id="emptyHint">Chưa có khung giờ nào — chọn ngày giờ rồi bấm "+ Thêm", hoặc bấm nhanh gợi ý ở trên.</p>
+
+      <div class="step-actions">
+        <span></span>
+        <button class="btn-primary" id="timeNext" disabled>Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3 : food -->
+  <div class="screen" id="screen-food">
+    <div class="picker">
+      <div class="progress">
+        <span class="dot done" data-dot="0"></span><span class="dot active" data-dot="1"></span>
+        <span class="dot" data-dot="2"></span><span class="dot" data-dot="3"></span>
+      </div>
+      <div class="step-eyebrow">Bước 2</div>
+      <h2 class="step-title">Hôm đó ăn gì nè?</h2>
+      <p class="step-sub">Chọn thoải mái, thích nhiều món cũng được</p>
+      <div class="grid" id="foodGrid"></div>
+      <div class="step-actions">
+        <button class="btn-ghost" data-back="screen-time">← Quay lại</button>
+        <button class="btn-primary" id="foodNext" disabled>Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4 : drinks -->
+  <div class="screen" id="screen-drink">
+    <div class="picker">
+      <div class="progress">
+        <span class="dot done" data-dot="0"></span><span class="dot done" data-dot="1"></span>
+        <span class="dot active" data-dot="2"></span><span class="dot" data-dot="3"></span>
+      </div>
+      <div class="step-eyebrow">Bước 3</div>
+      <h2 class="step-title">Uống gì cho vui miệng?</h2>
+      <p class="step-sub">Chọn 1 hoặc vài món cũng ổn</p>
+      <div class="grid" id="drinkGrid"></div>
+      <div class="step-actions">
+        <button class="btn-ghost" data-back="screen-food">← Quay lại</button>
+        <button class="btn-primary" id="drinkNext" disabled>Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 5 : location -->
+  <div class="screen" id="screen-place">
+    <div class="picker">
+      <div class="progress">
+        <span class="dot done" data-dot="0"></span><span class="dot done" data-dot="1"></span>
+        <span class="dot done" data-dot="2"></span><span class="dot active" data-dot="3"></span>
+      </div>
+      <div class="step-eyebrow">Bước 4</div>
+      <h2 class="step-title">Mình đi đâu đâyyy?</h2>
+      <p class="step-sub">Chọn 1 địa điểm nọc thích nhất</p>
+      <div class="grid" id="placeGrid"></div>
+      <div class="step-actions">
+        <button class="btn-ghost" data-back="screen-drink">← Quay lại</button>
+        <button class="btn-primary" id="placeNext" disabled>Xem tóm tắt →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 7 : summary -->
+  <div class="screen" id="screen-summary">
+    <div class="picker">
+      <div class="step-eyebrow">Xong xuôi rồi!</div>
+      <h2 class="step-title">Tóm tắt buổi hẹn 💌</h2>
+      <p class="step-sub">Kiểm tra lại rồi gửi cho P nhaaa</p>
+      <div class="summary-list" id="summaryList"></div>
+      <div class="share-row">
+        <button class="btn-share" id="shareBtn">📤 Chia sẻ qua Zalo/Messenger</button>
+        <button class="btn-copy" id="copyBtn">Copy nội dung</button>
+      </div>
+      <div style="text-align:center; margin-top:16px;">
+        <button class="btn-ghost" data-back="screen-place">← Chỉnh lại lựa chọn</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- celebration overlay shown briefly after "Có" -->
+<div class="celebrate" id="celebrate">
+  <div class="cel-card">
+    <span class="cel-emoji">🎉</span>
+    <h2>Yayyy, nọc đồng ý rồi!</h2>
+    <p>Giờ mình chốt vài thứ nhỏ để buổi hẹn hoàn hảo hơn ha.</p>
+    <button class="cel-btn" id="startPlanning">Bắt đầu chọn lịch hẹn →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  /* ================= Screen 1: dodge button ================= */
+  const btnRow = document.getElementById('btnRow');
+  const btnNo = document.getElementById('btnNo');
+  const btnYes = document.getElementById('btnYes');
+  const tease = document.getElementById('tease');
+  const celebrate = document.getElementById('celebrate');
+
+  const teaseLines = [
+    "Ơ kìa, đừng bấm không mà 🥺","Thử lần nữa koi 😏","Khom bắt được đâu 😌",
+    "Suy nghĩ lại đi mò~","Nút \"Có\" đang chờ kìa 👉","Cố tình né đó hehehe 😂",
+    "Đằng nào cũng phải bấm \"Có\" thuiii 💕","Hết cách rồi đó, chịu thua chưaaa 🤭"
+  ];
+  let dodges = 0, noWidth = 0, noHeight = 0;
+
+  function moveNo(){
+    const rowRect = btnRow.getBoundingClientRect();
+    if(!noWidth){
+      const r = btnNo.getBoundingClientRect();
+      noWidth = r.width; noHeight = r.height;
+    }
+    const maxX = Math.max(rowRect.width - noWidth - 8, 8);
+    const maxY = Math.max(rowRect.height - noHeight - 8, 8);
+    btnNo.style.left = (Math.random() * maxX) + 'px';
+    btnNo.style.top = (Math.random() * maxY) + 'px';
+    dodges++;
+    const climaxAt = teaseLines.length; 
+    const progress = Math.min(dodges / climaxAt, 1);
+    const yesScale = 1 + progress * 1.4;   
+    const noScale = 1 - progress * 0.88;   
+    btnYes.style.fontSize = (17 * yesScale) + 'px';
+    btnYes.style.padding = (18 * yesScale) + 'px ' + (30 * yesScale) + 'px';
+    btnNo.style.transform = `scale(${noScale})`;
+    tease.textContent = teaseLines[Math.min(dodges - 1, teaseLines.length - 1)];
+    tease.classList.add('show');
+    clearTimeout(moveNo._t);
+    moveNo._t = setTimeout(() => tease.classList.remove('show'), 1600);
+  }
+  btnNo.addEventListener('mouseenter', moveNo);
+  btnNo.addEventListener('touchstart', e => { e.preventDefault(); moveNo(); }, { passive:false });
+  btnNo.addEventListener('click', e => { e.preventDefault(); moveNo(); });
+
+  window.addEventListener('load', function(){
+    const rowRect = btnRow.getBoundingClientRect();
+    const r = btnNo.getBoundingClientRect();
+    btnNo.style.left = (rowRect.width / 2 + 70) + 'px';
+    btnNo.style.top = (rowRect.height / 2 - r.height / 2) + 'px';
+  });
+
+  function launchHearts(){
+    const emojis = ['❤️','💕','💖','✨','🎉'];
+    for(let i=0;i<40;i++){
+      setTimeout(()=>{
+        const h = document.createElement('div');
+        h.className='falling'; h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        h.style.left = Math.random()*100 + 'vw';
+        h.style.animationDuration = (2.5+Math.random()*2)+'s';
+        h.style.fontSize = (16+Math.random()*18)+'px';
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),5000);
+      }, i*80);
+    }
+  }
+
+  btnYes.addEventListener('click', function(){
+    celebrate.classList.add('show');
+    launchHearts();
+  });
+
+  /* ================= Step navigation ================= */
+  function goTo(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.getElementById('startPlanning').addEventListener('click', function(){
+    celebrate.classList.remove('show');
+    goTo('screen-time');
+  });
+  document.querySelectorAll('[data-back]').forEach(btn=>{
+    btn.addEventListener('click', ()=> goTo(btn.getAttribute('data-back')));
+  });
+
+  /* ================= Data for each picker (Đã bổ sung đầy đủ hình ảnh) ================= */
+  const IMG = {
+    food: {
+      "Món Hoa": "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300&h=200&fit=crop",
+      "Lẩu": "https://images.unsplash.com/photo-1567337710282-00832b415979?w=300&h=200&fit=crop",
+      "Món Thái": "https://images.unsplash.com/photo-1559847844-5315695dadae?w=300&h=200&fit=crop",
+      "Món Âu": "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=300&h=200&fit=crop",
+      "Sushi": "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=300&h=200&fit=crop",
+      "Pizza": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&h=200&fit=crop",
+      "Gà rán": "https://images.unsplash.com/photo-1562967914-608f82629710?w=300&h=200&fit=crop",
+      "Sao cũng được": "https://images.unsplash.com/photo-1544025162-d76694265947?w=300&h=200&fit=crop"
+    },
+    drink: {
+      "Trà sữa": "https://images.unsplash.com/photo-1558857563-b371033873b8?w=300&h=200&fit=crop",
+      "Cà hê": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=300&h=200&fit=crop",
+      "Trà đá": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300&h=200&fit=crop",
+      "Kem": "https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?w=300&h=200&fit=crop",
+      "Nước ép": "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=300&h=200&fit=crop",
+      "Nước ngọt": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=300&h=200&fit=crop",
+      "Matcha Latte": "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=300&h=200&fit=crop",
+      "Sao cũng được": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=300&h=200&fit=crop"
+    },
+    place: {
+      "Rạp phim": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=300&h=200&fit=crop",
+      "Công viên": "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?w=300&h=200&fit=crop",
+      "Quán cà phê": "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=300&h=200&fit=crop",
+      "Phố đi bộ": "https://images.unsplash.com/photo-1555921015-5532091f6026?w=300&h=200&fit=crop",
+      "Trung tâm thương mại": "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=300&h=200&fit=crop",
+      "Biển": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300&h=200&fit=crop",
+      "Đi vòng vòng": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=300&h=200&fit=crop",
+      "Đi zìa": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&h=200&fit=crop"
+    }
+  };
+
+  const answers = { time: [], food: [], drink: [], place: null };
+  const timeSlots = []; 
+  let slotSeq = 0;
+
+  const WEEKDAYS = ["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+
+  function fmtSlot(dateStr, timeStr){
+    if(!dateStr) return timeStr ? `Giờ ${timeStr}` : '';
+    const d = new Date(dateStr + 'T00:00:00');
+    const wd = WEEKDAYS[d.getDay()];
+    const dd = String(d.getDate()).padStart(2,'0');
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const yyyy = d.getFullYear();
+    return `${wd}, ${dd}/${mm}/${yyyy}${timeStr ? ' - ' + timeStr : ''}`;
+  }
+
+  function todayISO(offsetDays){
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0,10);
+  }
+
+  function addSlot(dateStr, timeStr){
+    if(!dateStr) return;
+    const label = fmtSlot(dateStr, timeStr);
+    if(timeSlots.some(s => s.date===dateStr && s.time===timeStr)) return;
+    const id = 'slot' + (slotSeq++);
+    timeSlots.push({ id, date: dateStr, time: timeStr, label });
+    renderSlots();
+  }
+
+  function removeSlot(id){
+    const idx = timeSlots.findIndex(s=>s.id===id);
+    if(idx>-1) timeSlots.splice(idx,1);
+    renderSlots();
+  }
+
+  function renderSlots(){
+    const list = document.getElementById('slotList');
+    const hint = document.getElementById('emptyHint');
+    list.innerHTML = '';
+    timeSlots.forEach(s=>{
+      const chip = document.createElement('div');
+      chip.className = 'slot-chip';
+      chip.innerHTML = `<span>${s.label}</span>`;
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.addEventListener('click', ()=> removeSlot(s.id));
+      chip.appendChild(rm);
+      list.appendChild(chip);
+    });
+    hint.classList.toggle('hidden', timeSlots.length>0);
+    answers.time = timeSlots.map(s=>s.label);
+    document.getElementById('timeNext').disabled = timeSlots.length===0;
+  }
+
+  function buildTimeForm(){
+    const dateInput = document.getElementById('dateInput');
+    const timeInput = document.getElementById('timeInput');
+    dateInput.min = todayISO(0);
+    dateInput.value = todayISO(0);
+
+    document.getElementById('addSlot').addEventListener('click', ()=>{
+      addSlot(dateInput.value, timeInput.value);
+    });
+
+    const presets = [
+      { label: "Tối nay", days: 0, time: "19:00" },
+      { label: "Tối mai", days: 1, time: "19:00" },
+      { label: "Cuối tuần này", days: (6 - new Date().getDay() + 7) % 7 || 6, time: "10:00" },
+      { label: "Trưa cuối tuần", days: (6 - new Date().getDay() + 7) % 7 || 6, time: "12:00" }
+    ];
+    const row = document.getElementById('presetRow');
+    presets.forEach(p=>{
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'preset-chip';
+      chip.textContent = p.label;
+      chip.addEventListener('click', ()=>{
+        const dateStr = todayISO(p.days);
+        addSlot(dateStr, p.time);
+        dateInput.value = dateStr;
+        timeInput.value = p.time;
+      });
+      row.appendChild(chip);
+    });
+
+    renderSlots();
+  }
+
+  function buildMultiGrid(gridId, nextBtnId, dict, answerKey){
+    const grid = document.getElementById(gridId);
+    Object.keys(dict).forEach(label=>{
+      const el = document.createElement('div');
+      el.className = 'opt';
+      el.innerHTML = `<img src="${dict[label]}" alt="${label}" loading="lazy"><span class="opt-label">${label}</span>`;
+      el.addEventListener('click', ()=>{
+        el.classList.toggle('selected');
+        if(el.classList.contains('selected')) answers[answerKey].push(label);
+        else answers[answerKey] = answers[answerKey].filter(t=>t!==label);
+        document.getElementById(nextBtnId).disabled = answers[answerKey].length===0;
+      });
+      grid.appendChild(el);
+    });
+  }
+
+  function buildPlaceGrid(){
+    const grid = document.getElementById('placeGrid');
+    Object.keys(IMG.place).forEach(label=>{
+      const el = document.createElement('div');
+      el.className = 'opt';
+      el.innerHTML = `<img src="${IMG.place[label]}" alt="${label}" loading="lazy"><span class="opt-label">${label}</span>`;
+      el.addEventListener('click', ()=>{
+        grid.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        el.classList.add('selected');
+        answers.place = label;
+        document.getElementById('placeNext').disabled = false;
+      });
+      grid.appendChild(el);
+    });
+  }
+
+  buildTimeForm();
+  buildMultiGrid('foodGrid','foodNext', IMG.food, 'food');
+  buildMultiGrid('drinkGrid','drinkNext', IMG.drink, 'drink');
+  buildPlaceGrid();
+
+  document.getElementById('timeNext').addEventListener('click', ()=> goTo('screen-food'));
+  document.getElementById('foodNext').addEventListener('click', ()=> goTo('screen-drink'));
+  document.getElementById('drinkNext').addEventListener('click', ()=> goTo('screen-place'));
+  document.getElementById('placeNext').addEventListener('click', ()=>{
+    renderSummary();
+    goTo('screen-summary');
+  });
+
+  /* ================= Summary + share ================= */
+  function renderSummary(){
+    const list = document.getElementById('summaryList');
+    list.innerHTML = `
+      <div class="summary-row"><div class="summary-label">Thời gian</div><div class="summary-value">${answers.time.join(', ')}</div></div>
+      <div class="summary-row"><div class="summary-label">Món ăn</div><div class="summary-value">${answers.food.join(', ')}</div></div>
+      <div class="summary-row"><div class="summary-label">Đồ uống</div><div class="summary-value">${answers.drink.join(', ')}</div></div>
+      <div class="summary-row"><div class="summary-label">Địa điểm</div><div class="summary-value">${answers.place}</div></div>
+    `;
+  }
+
+  function summaryText(){
+    return `💌 Em đã chọn xong lịch hẹn rồi nè!\n\n🕒 Thời gian: ${answers.time.join(', ')}\n🍽️ Món ăn: ${answers.food.join(', ')}\n🥤 Đồ uống: ${answers.drink.join(', ')}\n📍 Địa điểm: ${answers.place}\n\nGửi cho người thương thôi nào 💕`;
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2400);
+  }
+
+  document.getElementById('shareBtn').addEventListener('click', async function(){
+    const text = summaryText();
+    if(navigator.share){
+      try{
+        await navigator.share({ title: 'Lịch hẹn đi chơi', text });
+      }catch(err){ /* user cancelled share */ }
+    } else {
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast('Đã copy nội dung, dán vào Zalo/Messenger nhé!');
+      }catch(err){
+        showToast('Không chia sẻ được tự động, hãy copy thủ công nhé.');
+      }
+    }
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async function(){
+    try{
+      await navigator.clipboard.writeText(summaryText());
+      showToast('Đã copy nội dung tóm tắt!');
+    }catch(err){
+      showToast('Copy thất bại, hãy chọn và copy thủ công nhé.');
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
